@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AttendEase 2.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="authScreen" class="auth-wrapper">
+  <div class="auth-card">
+    <h2>AttendEase</h2>
+    <p class="subtitle">Smart Attendance System</p>
+
+    <input id="loginId" placeholder="User ID" />
+    <input id="loginPass" type="password" placeholder="Password" />
+    <button class="primary-btn" onclick="login()">Login</button>
+
+    <div class="divider">or</div>
+
+    <input id="signupName" placeholder="Name" />
+    <input id="signupId" placeholder="Enroll ID" />
+    <input id="signupPass" type="password" placeholder="Password" />
+    <button class="secondary-btn" onclick="signup()">Create Account</button>
+  </div>
+</div>
+
+
+<!-- ================= TEACHER UI ================= -->
+<div id="teacherApp" style="display:none;">
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>AttendEase</h2>
+
+      <div class="menu">
+        <div class="menu-item active" onclick="switchTab('dashboard')">Dashboard</div>
+        <div class="menu-item" onclick="switchTab('attendance')">Attendance</div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="logout-text" onclick="logout()">Logout</div>
+      </div>
+    </div>
+
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <h1>Teacher Dashboard</h1>
+      </div>
+
+      <div class="dashboard-content">
+
+        <!-- ===== DASHBOARD TAB ===== -->
+        <div id="dashboardTab">
+
+          <!-- Stats -->
+          <div class="cards">
+            <div class="card stat">
+              <h3 id="present">0</h3>
+              <p>Present</p>
+            </div>
+            <div class="card stat">
+              <h3 id="absent">0</h3>
+              <p>Absent</p>
+            </div>
+            <div class="card stat">
+              <h3 id="integrityScore">100%</h3>
+              <p>Integrity</p>
+            </div>
+          </div>
+
+          <!-- ===== QR SESSION ===== -->
+          <div class="qr-dashboard">
+
+            <div class="qr-header">
+              <h3>Live Attendance Session</h3>
+              <span id="timer">03:00</span>
+            </div>
+
+            <!-- FIXED: added id -->
+            <button id="generateBtn" class="primary-btn big" onclick="generateQR()">
+                Generate QR
+            </button>
+
+            <!-- <div id="sessionControls" style="display:none;">
+                <button id="pauseBtn" class="pause-btn" onclick="pauseSession()">Pause Session</button>
+                <button id="endBtn" class="end-btn" onclick="endSession()">End Session</button>
+            </div> -->
+
+            <div id="sessionControls" style="margin-top: 12px;"></div>
+
+            <div id="qrBox" class="qr-display"></div>
+
+            <!-- FIXED: added live count -->
+            <div id="liveCount" class="live-count">0 students marked</div>
+
+            <div id="sessionStatus" class="session-status">Session Idle</div>
+
+          </div>
+
+          <div id="summaryBox" class="summary-box"></div>
+
+          <!-- Charts -->
+          <div class="charts">
+            <div class="card">
+              <h3>Attendance Trend</h3>
+              <div class="chart-box">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Risk Gauge</h3>
+              <div class="gauge-box">
+                <canvas id="gaugeChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- ===== ATTENDANCE TAB ===== -->
+        <div id="attendanceTab" style="display:none;">
+            <div class="controls">
+
+  <input 
+    id="searchInput" 
+    placeholder="Search student..."
+    oninput="applyFilters()"
+  />
+
+<select id="filterSelect" onchange="applyFilters()">
+  <option value="all">All</option>
+  <option value="present">Present</option>
+  <option value="absent">Absent</option>
+  <option value="flagged">Flagged</option>
+</select>
+
+</div>
+          <div class="students-section">
+            <div class="section-header">
+              <h3>Manual Attendance</h3>
+            </div>
+            <div id="students"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= STUDENT UI ================= -->
+<div class="student-content">
+
+    <div class="topbar student-topbar">
+  <div class="topbar-left">
+    <h2>AttendEase</h2>
+    <span class="subtitle">Student Dashboard</span>
+  </div>
+
+  <div class="logout-text" onclick="logout()">Logout</div>
+</div>
+
+  <!-- ===== HEADER STATS ===== -->
+  <div class="stats-row">
+
+    <div class="stat-card trust">
+      <div class="stat-value" id="studentTrust">100%</div>
+      <div class="stat-label">Trust Score</div>
+    </div>
+
+    <div class="stat-card status">
+      <div class="stat-value" id="todayStatus">--</div>
+      <div class="stat-label">Today's Status</div>
+    </div>
+
+  </div>
+
+  <!-- ===== PRIMARY ACTION ===== -->
+  <div class="card primary-card">
+
+    <h3>Mark Attendance</h3>
+    <p class="muted">
+      Scan the QR using your phone camera to mark attendance.
+    </p>
+
+    <div class="qr-hint">
+      Open camera → scan → submit
+    </div>
+
+  </div>
+
+  <!-- ===== HISTORY ===== -->
+  <div class="card">
+
+    <div class="section-header">
+      <h3>Attendance History</h3>
+    </div>
+
+    <div id="historyList" class="history-list"></div>
+
+  </div>
+
+  <!-- ===== REQUEST (LESS IMPORTANT) ===== -->
+  <div class="card subtle-card">
+
+    <div class="section-header">
+      <h3>Request Attendance</h3>
+    </div>
+
+    <textarea id="requestReason" placeholder="Explain your reason..."></textarea>
+
+    <button class="primary-btn subtle" onclick="sendRequest()">
+      Submit Request
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- ================= SCRIPTS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
